@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>KetoKlar · Nyhedsbrev, designudkast</title>
+<style>
+:root{color-scheme:light;--forest:#143f2d;--ink:#17271f;--lime:#d8ed80;--paper:#fffaf0;--muted:#5e6a62;--line:#cbd2c8}*{box-sizing:border-box}body{margin:0;background:#f1eee5;color:var(--ink);font:16px/1.5 system-ui,sans-serif}header,main{max-width:1120px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{font:700 32px Georgia,serif;color:var(--forest)}.note{font-size:.84rem;color:var(--muted)}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}.top{background:var(--forest);color:white;padding:28px}.top small{color:var(--lime);font-weight:bold;letter-spacing:.08em;text-transform:uppercase}.top h1,.top h2{font:500 clamp(30px,5vw,47px)/1.07 Georgia,serif;margin:12px 0}.top p{margin:0;max-width:32ch}.body{padding:24px}fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}legend,label{font-weight:650}label.choice{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:500}label.choice span{display:block}input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--forest);margin:3px 0}input[type=email]{display:block;width:100%;margin:7px 0 15px;padding:12px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}.muted{color:var(--muted);font-size:.88rem;font-weight:400}.consent{border:0!important}button{width:100%;padding:14px;border:0;border-radius:8px;background:var(--forest);color:white;font:700 1rem system-ui;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #a34a24;outline-offset:3px}.message{min-height:1.5em;margin-top:12px;font-weight:600}.digest h3{margin:0;font:500 27px/1.15 Georgia,serif}.digest article{border-bottom:1px solid var(--line);padding:16px 0}.digest article small{color:var(--forest);font-weight:750;text-transform:uppercase;letter-spacing:.08em}.digest article p{margin:8px 0}.digest .link{color:var(--forest);text-decoration:underline;font-weight:700}.footer{font-size:.84rem;color:var(--muted);margin:20px 0 0}.sample{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}[hidden]{display:none!important}@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}header{padding:18px}.body{padding:20px}}
+</style>
+</head>
+<body>
+<header><strong>KetoKlar</strong><span class="note">Lokal designprøve · ingen tilmeldinger eller mails sendes</span></header>
+<main>
+<section class="panel" aria-labelledby="signup-heading">
+<div class="top"><small>Ugens KetoKlar</small><h1 id="signup-heading">Keto uden løftede pegefingre – i din indbakke.</h1><p>Vælg selv, hvad du vil læse. Gratis inspiration én gang om ugen.</p></div>
+<div class="body">
+<fieldset><legend>Hvad vil du gerne modtage?</legend>
+<label class="choice"><input type="checkbox" value="recipes" class="category"><span>Opskrifter<span class="muted">Madinspiration til hele dagen.</span></span></label>
+<label class="choice"><input type="checkbox" value="anecdotes" class="category"><span>Anekdoter<span class="muted">Fortællinger fra keto-hverdagen.</span></span></label>
+<label class="choice"><input type="checkbox" value="articles" class="category"><span>Artikler<span class="muted">Viden, livsstil og guides.</span></span></label>
+</fieldset>
+<label for="demo-email">E-mailadresse</label><input id="demo-email" type="email" value="laeser@example.invalid" readonly aria-describedby="email-note"><p id="email-note" class="muted">Eksempeladresse – indtast ikke en rigtig adresse i prototypen.</p>
+<label class="choice consent"><input type="checkbox" id="consent"><span>Ja tak, jeg vil modtage KetoKlars nyhedsbrev pr. e-mail med de indholdstyper, jeg har valgt. Jeg kan altid ændre mine valg eller afmelde mig.</span></label>
+<p class="muted">Samtykketekst er et udkast. Den endelige version skal oplyse juridisk afsender og linke til privatlivspolitikken.</p>
+<button type="button" id="submit">Vis tilmeldingsflow</button><div class="message" id="message" role="status" aria-live="polite"></div>
+</div></section>
+<section class="panel digest" aria-labelledby="digest-heading">
+<div class="top"><small>Eksempel på dit nyhedsbrev</small><h2 id="digest-heading">Ugens inspiration</h2><p>God mad. Brugbar viden. Ægte historier.</p></div>
+<div class="body"><p class="sample">Eksempelindhold · ikke publiceret</p><p id="empty">Vælg en eller flere indholdstyper til venstre for at se et eksempel på dit personlige nyhedsbrev.</p>
+<article data-group="recipes" hidden><small>Opskrift</small><h3>Cremet kylling med spinat</h3><p>En enkel aftensmad med masser af smag.</p><span class="link">Se opskriften på KetoKlar</span></article>
+<article data-group="anecdotes" hidden><small>Anekdote</small><h3>Da keto blev hverdag</h3><p>En fortælling om små ændringer og nye vaner.</p><span class="link">Læs fortællingen</span></article>
+<article data-group="articles" hidden><small>Artikel</small><h3>En enkel guide til keto</h3><p>Bliv klogere på principperne og få inspiration til at komme i gang.</p><span class="link">Læs artiklen</span></article>
+<p class="footer">Ændr præferencer · Afmeld nyhedsbrev<br>Reklamefri i første version. Ingen sporingspixels i dette udkast.</p></div></section>
+</main>
+<script>
+const choices=[...document.querySelectorAll('.category')];const update=()=>{const selected=choices.filter(x=>x.checked).map(x=>x.value);document.querySelectorAll('[data-group]').forEach(x=>x.hidden=!selected.includes(x.dataset.group));document.getElementById('empty').hidden=selected.length>0;return selected;};choices.forEach(x=>x.addEventListener('change',update));document.getElementById('submit').addEventListener('click',()=>{const ok=update().length>0&&document.getElementById('consent').checked;document.getElementById('message').textContent=ok?'Næste trin i den rigtige løsning: en neutral bekræftelsesmail. Her er ingen mail sendt.':'Vælg mindst én kategori og giv samtykke.';});update();
+</script>
+</body></html>
