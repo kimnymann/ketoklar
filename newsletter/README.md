@@ -34,3 +34,6 @@ This directory is intentionally isolated. No production bindings, DNS, routes, c
 - Provider shortlist: Brevo, Mailjet, and another suitable marketing provider; compare actual volume at 1k/5k/10k/50k/100k subscribers, day limits, DPA, regions, and API behavior.
 - Confirm repository/production configuration, Cloudflare account and test environment before binding any resources.
 - Proposed schema in schema.draft.sql is deliberately not a production migration. Need review, implementation, tests and a retention/deletion policy before deployment.
+
+## Local reference prototype (18 December 2026)
+The review branch now contains an isolated in-memory model, an offline design preview and a revised schema. Run `node --test newsletter/core.test.mjs`, `python newsletter/schema.test.py -v` and optionally `python newsletter/preview.test.py` from the repository root. See [REVIEW-DA.md](./REVIEW-DA.md) for verified test results, provider research and outstanding approval/production blockers. No runtime routes or deployment configuration are included. The mock is not a production-ready Worker or a D1 persistence layer.
