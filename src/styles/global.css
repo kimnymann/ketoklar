@@ -99,3 +99,33 @@ img { display: block; }
 .footer-email { color: var(--cream); margin-left: .5rem; white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; }
 .footer-email:hover { color: var(--lime); }
 .footer-email:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+
+
+/* Seasonal editorial palette; December only, selected server-side in Europe/Copenhagen. */
+body[data-season="christmas"] {
+  --paper: #f5efe2;
+  --paper-light: #fffaf0;
+  --cream: #fff6e2;
+  --ink: #102b20;
+  --forest: #123c2b;
+  --tomato: #a51d31;
+  --tomato-dark: #8d1729;
+  --lime: #e2bd65;
+  --sky: #ead9bb;
+  --muted: #59665a;
+  --rust-dark: #701523;
+  --card: #fffaf1;
+}
+[data-season="christmas"] .edition-bar { position: relative; }
+[data-season="christmas"] .edition-bar__inner { min-height: 2.35rem; }
+[data-season="christmas"] .edition-bar__dot { width: .65rem; height: .65rem; border-radius: 0; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+@media (min-width: 1000px) {
+  [data-season="christmas"] .edition-bar::before,
+  [data-season="christmas"] .edition-bar::after { content: ''; position: absolute; z-index: 21; top: 0; width: min(16vw, 13rem); height: 3.8rem; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22210%22%20height%3D%2262%22%20viewBox%3D%220%200%20210%2062%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M4%2013Q75%2029%20177%2043M12%2041Q79%2023%20153%2012M18%205Q64%2019%2096%2053%22%20stroke%3D%22%23876d42%22%20stroke-width%3D%222.2%22%2F%3E%3Cg%20stroke%3D%22%2391a684%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M9%2014l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M19%2015.65l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M29%2017.3l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M39%2018.95l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M49%2020.6l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M59%2022.25l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M69%2023.9l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M79%2025.549999999999997l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M89%2027.2l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M99%2028.85l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M109%2030.5l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M119%2032.15l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M129%2033.8l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M139%2035.45l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M149%2037.099999999999994l-9%20-16m9%2016l-3%20-18m3%2018l-12%2011m12%20-11l-2%2017%22%2F%3E%3Cpath%20d%3D%22M17%2039l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M27%2036.85l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M37%2034.7l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M47%2032.55l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M57%2030.4l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M67%2028.25l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M77%2026.1l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M87%2023.950000000000003l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M97%2021.8l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M107%2019.650000000000002l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M117%2017.5l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3Cpath%20d%3D%22M127%2015.350000000000001l-8%20-14m8%2014l-2%20-15m2%2015l-6%2013m6%20-13l6%2012%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23a62637%22%20stroke%3D%22%23641b27%22%20stroke-width%3D%22.8%22%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2227%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%2234%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2224%22%20r%3D%224.5%22%2F%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%2220%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23d9b66b%22%20d%3D%22M190%209l2.4%208.6%208.6%202.4-8.6%202.4-2.4%208.6-2.4-8.6-8.6-2.4%208.6-2.4z%22%2F%3E%3C%2Fsvg%3E") left top / contain no-repeat; }
+  [data-season="christmas"] .edition-bar::before { left: .75rem; }
+  [data-season="christmas"] .edition-bar::after { right: .75rem; transform: scaleX(-1); }
+}
+[data-season="christmas"] .site-header { background: var(--paper); }
+[data-season="christmas"] .brand-mark__spark { color: var(--tomato); }
+[data-season="christmas"] .brand-mark--light .brand-mark__word span { color: var(--lime); }
+[data-season="christmas"] .brand-mark--light .brand-mark__spark { color: var(--lime); }
