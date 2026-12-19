@@ -57,6 +57,9 @@ const jsonLd = JSON.stringify({
   ],
 }).replace(/</g, '\\u003c');
 
+const seasonalDate = new Intl.DateTimeFormat('da-DK', { month: 'numeric', year: 'numeric', timeZone: 'Europe/Copenhagen' }).formatToParts(new Date());
+const christmas = seasonalDate.find(part => part.type === 'month')?.value === '12';
+const editionYear = seasonalDate.find(part => part.type === 'year')?.value;
 const today = new Intl.DateTimeFormat('da-DK', {
   weekday: 'long',
   day: 'numeric',
@@ -72,7 +75,7 @@ const today = new Intl.DateTimeFormat('da-DK', {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#143f2d" />
+    <meta name="theme-color" content={christmas ? '#123c2b' : '#143f2d'} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <meta property="og:site_name" content="Ketoklar" />
@@ -89,12 +92,12 @@ const today = new Intl.DateTimeFormat('da-DK', {
     <script type="application/ld+json" is:inline set:html={jsonLd}></script>
     <title>{pageTitle}</title>
   </head>
-  <body>
+  <body data-season={christmas ? 'christmas' : undefined}>
     <div class="edition-bar">
       <div class="site-frame edition-bar__inner">
         <span>Danmarks sultneste ketomagasin</span>
         <span class="edition-bar__dot" aria-hidden="true"></span>
-        <span class="edition-bar__date">{today}</span>
+        <span class="edition-bar__date">{christmas ? `Juleudgaven ${editionYear}` : today}</span>
       </div>
     </div>
     <header class="site-header">
