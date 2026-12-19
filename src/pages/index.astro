@@ -7,8 +7,13 @@ import type { Recipe, Article } from '../lib/db';
 import { CATEGORY_LABELS } from '../lib/db';
 
 const db = env.DB;
+const christmas = new Intl.DateTimeFormat('da-DK', { month: 'numeric', timeZone: 'Europe/Copenhagen' }).format(new Date()) === '12';
+const christmasArticle = christmas ? await db.prepare(`SELECT * FROM articles WHERE status = 'godkendt' AND category IN ('videnskab','livsstil') AND published_at IS NOT NULL AND published_at <= datetime('now') AND slug = ? LIMIT 1`).bind('december-keto-julehygge-madplan').first<Article>() : null;
+const christmasSlugs = ['andebryst-roedkaal-timiansky', 'flaeskesteg-skysovs-groenkaal', 'mandelsmaakager-kanel-appelsinskal', 'chokoladetroefler-tahin-kakao'];
+const christmasRecipes = christmas ? (await db.prepare(`SELECT * FROM recipes WHERE status = 'godkendt' AND published_at IS NOT NULL AND published_at <= datetime('now') AND slug IN (?, ?, ?, ?)`).bind(...christmasSlugs).all<Recipe>()).results : [];
+const seasonalRecipes = christmasSlugs.flatMap(slug => christmasRecipes.filter(recipe => recipe.slug === slug));
 
-const lead = await db
+const lead = christmasArticle ?? await db
   .prepare(`SELECT * FROM articles WHERE status = 'godkendt' AND category IN ('videnskab','livsstil') AND published_at IS NOT NULL AND published_at <= datetime('now') ORDER BY published_at DESC LIMIT 1`)
   .first<Article>();
 
@@ -32,13 +37,17 @@ const departmentEntries = await Promise.all(
   })
 );
 
-const featuredRecipes = departmentEntries.flatMap((entry) => entry.recipes.slice(0, 1));
+const regularRecipes = departmentEntries.flatMap((entry) => entry.recipes.slice(0, 1));
+const featuredRecipes = christmas && seasonalRecipes.length ? seasonalRecipes : regularRecipes;
+const seasonalLead = Boolean(christmasArticle);
+const heroImage = seasonalLead ? (seasonalRecipes[0]?.image_url ?? lead?.image_url) : lead?.image_url;
+const heroAlt = seasonalLead && seasonalRecipes[0]?.image_url ? seasonalRecipes[0].title : lead?.title ?? '';
 ---
 
 <Layout
   title="Keto-opskrifter, artikler og ægte historier"
   description="Keto uden løftede pegefingre: nemme opskrifter, brugbar viden og levende historier for mennesker, der godt kan lide rigtig mad."
-  image={lead?.image_url}
+  image={heroImage}
   wide
 >
   <div class="home-intro site-frame">
@@ -47,17 +56,17 @@ const featuredRecipes = departmentEntries.flatMap((entry) => entry.recipes.slice
   </div>
 
   {lead && (
-    <section class="hero site-frame" data-reveal>
+    <section class:list={["hero site-frame", { "hero--christmas": christmas }]} data-reveal>
       <a href={`/artikler/${lead.slug}`} class="hero__image-link" aria-label={`Læs ${lead.title}`}>
-        {lead.image_url ? <img src={lead.image_url} alt={lead.title} class="hero__image" /> : <div class="hero__image hero__image--empty"></div>}
-        <span class="hero__badge">Ugens historie</span>
-        <span class="hero__image-word" aria-hidden="true">KLAR</span>
+        {heroImage ? <img src={heroImage} alt={heroAlt} class="hero__image" /> : <div class="hero__image hero__image--empty"></div>}
+        <span class="hero__badge">{seasonalLead ? 'Jul på keto' : 'Ugens historie'}</span>
+        <span class="hero__image-word" aria-hidden="true">{christmas ? 'JUL' : 'KLAR'}</span>
       </a>
       <div class="hero__copy">
-        <span class="hero__kicker">{lead.category} / 01</span>
-        <h1><a href={`/artikler/${lead.slug}`}>{lead.title}</a></h1>
-        <p>{lead.excerpt}</p>
-        <a href={`/artikler/${lead.slug}`} class="hero__cta">Læs historien <span aria-hidden="true">↗</span></a>
+        <span class="hero__kicker">{seasonalLead ? 'Jul' : lead.category} / 01</span>
+        <h1><a href={`/artikler/${lead.slug}`}>{seasonalLead ? 'Jul uden løftede pegefingre.' : lead.title}</a></h1>
+        <p>{seasonalLead ? 'Nyd julens gode mad, de hyggelige stunder og smagen af december – på din egen måde.' : lead.excerpt}</p>
+        <a href={`/artikler/${lead.slug}`} class="hero__cta">{seasonalLead ? 'Læs julehistorien' : 'Læs historien'} <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   )}
@@ -77,15 +86,15 @@ const featuredRecipes = departmentEntries.flatMap((entry) => entry.recipes.slice
     <div class="ticker__track">
       {[0, 1].map(() => (
         <div class="ticker__set" aria-hidden="true">
-          <span>Smør på panden</span><i>✦</i><span>Kulhydrat ned</span><i>✦</i><span>Smagen op</span><i>✦</i><span>Ingen madpanik</span><i>✦</i>
+          <span>Smør på panden</span><i>✦</i><span>{christmas ? 'Jul på bordet' : 'Kulhydrat ned'}</span><i>✦</i><span>Smagen op</span><i>✦</i><span>Ingen madpanik</span><i>✦</i>
         </div>
       ))}
     </div>
   </div>
 
   {featuredRecipes.length > 0 && (
-    <section class="recipe-feature site-frame">
-      <SectionHeading eyebrow="Spis nu" title="Fire måltider. Nul kedelige valg." href="/opskrifter" linkLabel="Alle opskrifter" />
+    <section class:list={["recipe-feature site-frame", { "recipe-feature--christmas": christmas } ]}>
+      <SectionHeading eyebrow={christmas && seasonalRecipes.length ? 'Julens favoritter' : 'Spis nu'} title={christmas && seasonalRecipes.length ? 'Smag på julen.' : 'Fire måltider. Nul kedelige valg.'} href="/opskrifter" linkLabel="Alle opskrifter" />
       <div class="recipe-feature__grid">
         {featuredRecipes.map((recipe, index) => (
           <div class="recipe-feature__item">
@@ -248,5 +257,16 @@ const featuredRecipes = departmentEntries.flatMap((entry) => entry.recipes.slice
     .journal-card--lead .journal-card__image-wrap { aspect-ratio: 4 / 5; }
     .department { grid-template-columns: 2rem 1fr auto; gap: .75rem; }
     .department__titles { display: none; }
+  }
+  .hero--christmas .hero__badge { color: var(--cream); background: var(--tomato); }
+  .hero--christmas .hero__image-word { right: .8rem; bottom: .1rem; }
+  .hero--christmas h1 { max-width: 13ch; }
+  .recipe-feature--christmas { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+  @media (min-width: 961px) {
+    .hero--christmas { min-height: clamp(25rem, 35vw, 35rem); }
+    .hero--christmas .hero__image-link { min-height: 25rem; }
+    .hero--christmas .hero__copy { padding: clamp(2rem, 3.2vw, 3.5rem); }
+    .hero--christmas h1 { font-size: clamp(2.6rem, 4.2vw, 4.9rem); }
+    .recipe-feature--christmas .recipe-feature__item:nth-child(even) { margin-top: 0; }
   }
 </style>
