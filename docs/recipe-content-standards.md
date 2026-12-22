@@ -7,6 +7,17 @@ der skriver dem.
 De redaktionelle SEO-krav findes i `docs/content-seo-standard.md` og skal
 kontrolleres sammen med kravene her, før en batch godkendes.
 
+## Dansk talformat på hjemmesiden
+
+Alle tal, der vises for læserne, formateres med dansk locale (`da-DK`):
+
+- **Decimalkomma:** `0,5 tsk`, `0,125 tsk`, `4,2 g kulhydrat`.
+- **Tusindtalsseparator:** `1.250 g`.
+- **Procent uden mellemrum:** `38%`, `10%` (også inde i ingrediensnavne).
+- Opskriftskort, næringsoplysninger, ingredienser og SEO-beskrivelser anvender samme formatering.
+- Lagring, beregninger, API-værdier og maskinlæsbare numeriske JSON-LD-felter forbliver tal og følger deres respektive dataformater. Lav ikke datakonvertering i D1 for at løse visningsproblemer.
+- Kontroller `tests/danish-number-format.test.mjs` ved ændringer.
+
 ## Fremgangsmåde
 
 Skriv ALDRIG korte, generiske trin som "Steg kyllingen" eller "Bag i ovnen".
