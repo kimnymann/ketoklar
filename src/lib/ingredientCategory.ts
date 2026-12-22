@@ -49,11 +49,37 @@ export function groupIngredientsByCategory(ingredients: Ingredient[]): Array<{ c
   return CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => ({ category: c, items: groups.get(c)! }));
 }
 
-// Splitter en instruktionstekst i nummererede trin. Vores opskrifter er skrevet som
-// almindelige sætninger adskilt af punktum, så det er det, der bruges som skilletegn.
+// Opskrifter findes i flere formater: nummererede trin, afsnit og ældre
+// instruktionstekster med ét trin pr. sætning. Bevar forfatterens egne trin,
+// så "1." aldrig bliver vist som et separat trin, og flere sætninger i samme
+// afsnit forbliver samlet.
 export function splitInstructionsIntoSteps(instructions: string): string[] {
-  return instructions
-    .split(/(?<=\.)\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  const text = instructions.replace(/\r\n?/g, '\n').trim();
+  if (!text) return [];
+
+  const cleanStep = (step: string) => step.replace(/\s*\n\s*/g, ' ').trim();
+
+  // Nummerering må kun stå først på en linje, ellers risikerer vi at
+  // forveksle tal, måleenheder eller sætninger med nye trin.
+  const markers = [...text.matchAll(/(?:^|\n)[ \t]*\d+[.)][ \t]+/g)];
+  if (markers.length > 0 && markers[0].index === 0) {
+    return markers
+      .map((marker, index) => {
+        const start = marker.index! + marker[0].length;
+        const end = markers[index + 1]?.index ?? text.length;
+        return cleanStep(text.slice(start, end));
+      })
+      .filter(Boolean);
+  }
+
+  // Nyere opskrifter uden numre har ét trin pr. afsnit.
+  const paragraphs = text.split(/\n\s*\n/).map(cleanStep).filter(Boolean);
+  if (paragraphs.length > 1) return paragraphs;
+
+  // Også enkeltstående linjeskift kan markere trin.
+  const lines = text.split(/\n+/).map(cleanStep).filter(Boolean);
+  if (lines.length > 1) return lines;
+
+  // Bagudkompatibilitet med de ældre, ikke-opdelte opskriftstekster.
+  return text.split(/(?<=\.)\s+/).map((step) => step.trim()).filter(Boolean);
 }
