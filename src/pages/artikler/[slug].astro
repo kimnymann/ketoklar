@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import type { Article, Recipe } from '../../lib/db';
 import { CATEGORY_LABELS, formatPublishedDate } from '../../lib/db';
+import { formatNumberDa } from '../../lib/formatDa';
 import { parseArticleBody } from '../../lib/articleBody';
 import { KETO_FOOD_LIST } from '../../lib/ketoFoodList';
 import AnecdoteArticle from '../../components/AnecdoteArticle.astro';
@@ -193,7 +194,7 @@ const articleStructuredData = {
               <div>
                 <span class="text-xs uppercase tracking-wide font-semibold" style="color: var(--rust);">Opskrift, {CATEGORY_LABELS[r.category]}</span>
                 <h3 class="font-display font-600">{r.title}</h3>
-                <p class="text-sm" style="color: var(--sage);">{r.kcal} kcal · {r.carbs_g} g kulhydrat</p>
+                <p class="text-sm" style="color: var(--sage);">{formatNumberDa(r.kcal)} kcal · {formatNumberDa(r.carbs_g)} g kulhydrat</p>
               </div>
             </a>
           );
