@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import type { Recipe } from '../../lib/db';
 import { CATEGORY_LABELS } from '../../lib/db';
+import { formatNumberDa } from '../../lib/formatDa';
 import { absoluteUrl } from '../../lib/seo';
 
 import { env } from "cloudflare:workers";
@@ -98,7 +99,7 @@ const itemList = {
         <div class="p-5">
           <span class="text-xs uppercase tracking-wide text-[var(--rust)] font-semibold">{CATEGORY_LABELS[r.category]}</span>
           <h2 class="text-lg font-display font-600 mt-1">{r.title}</h2>
-          <p class="text-sm text-[var(--sage)] mt-2">{r.kcal} kcal · {r.carbs_g} g kulhydrat · {r.prep_minutes} min</p>
+          <p class="text-sm text-[var(--sage)] mt-2">{formatNumberDa(r.kcal)} kcal · {formatNumberDa(r.carbs_g)} g kulhydrat · {formatNumberDa(r.prep_minutes)} min</p>
         </div>
       </a>
     ))}

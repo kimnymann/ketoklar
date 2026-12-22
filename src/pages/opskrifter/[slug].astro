@@ -4,6 +4,7 @@ import RecipeRating from '../../components/RecipeRating.astro';
 import { RATING_SUMMARY_SQL } from '../../lib/ratingRetention';
 import type { Recipe, Article } from '../../lib/db';
 import { CATEGORY_LABELS, formatPublishedDate } from '../../lib/db';
+import { formatNumberDa, formatIngredientDa, formatPercentDa } from '../../lib/formatDa';
 import { groupIngredientsByCategory, splitInstructionsIntoSteps } from '../../lib/ingredientCategory';
 import { absoluteUrl, breadcrumbJsonLd, toIsoDateTime } from '../../lib/seo';
 
@@ -22,7 +23,7 @@ if (!recipe) {
 
 const ingredients = JSON.parse(recipe.ingredients_json) as Array<{ name: string; amount: number; unit: string }>;
 const ingredientGroups = groupIngredientsByCategory(ingredients);
-const steps = splitInstructionsIntoSteps(recipe.instructions);
+const steps = splitInstructionsIntoSteps(recipe.instructions).map(formatPercentDa);
 
 const { results: relatedArticles } = await db
   .prepare(`
@@ -51,7 +52,7 @@ try {
 const isLocal = Astro.url.hostname === 'localhost' || Astro.url.hostname === '127.0.0.1';
 const turnstileSiteKey = isLocal ? '1x00000000000000000000AA' : (env.TURNSTILE_SITE_KEY ?? '');
 
-const recipeDescription = `Keto-opskrift på ${recipe.title} med ${recipe.carbs_g} g kulhydrat pr. portion. Se ingredienser, næringsindhold og fremgangsmåde.`;
+const recipeDescription = `Keto-opskrift på ${recipe.title} med ${formatNumberDa(recipe.carbs_g)} g kulhydrat pr. portion. Se ingredienser, næringsindhold og fremgangsmåde.`;
 const recipeUrl = absoluteUrl(`/opskrifter/${recipe.slug}`);
 const recipeStructuredData = {
   '@type': 'Recipe',
@@ -66,9 +67,7 @@ const recipeStructuredData = {
   keywords: `keto, ${CATEGORY_LABELS[recipe.category].toLowerCase()}, lavt kulhydratindhold`,
   recipeYield: `${recipe.servings} portioner`,
   ...(recipe.prep_minutes ? { totalTime: `PT${recipe.prep_minutes}M` } : {}),
-  recipeIngredient: ingredients.map((ingredient) =>
-    `${ingredient.amount > 0 ? `${ingredient.amount}${ingredient.unit ? ` ${ingredient.unit}` : ''} ` : ''}${ingredient.name}`
-  ),
+  recipeIngredient: ingredients.map(formatIngredientDa),
   recipeInstructions: steps.map((step, index) => ({
     '@type': 'HowToStep',
     position: index + 1,
@@ -120,7 +119,7 @@ const recipeStructuredData = {
   </div>
   <h1 class="text-3xl font-display font-600 mt-1 mb-4">{recipe.title}</h1>
   <p class="text-sm text-[var(--sage)] mb-8">
-    {recipe.servings} portioner · {recipe.prep_minutes} min · {recipe.kcal} kcal pr. portion · {recipe.carbs_g} g kulhydrat · {recipe.fat_g} g fedt · {recipe.protein_g} g protein
+    {formatNumberDa(recipe.servings)} portioner · {formatNumberDa(recipe.prep_minutes)} min · {formatNumberDa(recipe.kcal)} kcal pr. portion · {formatNumberDa(recipe.carbs_g)} g kulhydrat · {formatNumberDa(recipe.fat_g)} g fedt · {formatNumberDa(recipe.protein_g)} g protein
   </p>
 
   {isLocked ? (
@@ -143,7 +142,7 @@ const recipeStructuredData = {
                 {group.items.map((i) => (
                   <li class="flex items-baseline gap-2">
                     <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 mb-0.5" style="background-color: var(--sage);"></span>
-                    <span>{i.amount > 0 ? `${i.amount}${i.unit ? ' ' + i.unit : ''} ` : ''}{i.name}</span>
+                    <span>{formatIngredientDa(i)}</span>
                   </li>
                 ))}
               </ul>
@@ -172,7 +171,7 @@ const recipeStructuredData = {
             <span class="text-xl leading-none">💡</span>
             <div>
               <span class="text-xs uppercase tracking-wide font-semibold" style="color: var(--rust);">Tip</span>
-              <p class="text-[var(--ink)] mt-1">{recipe.tips}</p>
+              <p class="text-[var(--ink)] mt-1">{formatPercentDa(recipe.tips)}</p>
             </div>
           </div>
         )}

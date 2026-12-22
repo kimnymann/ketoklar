@@ -1,6 +1,7 @@
 ---
 import type { Recipe } from '../lib/db';
 import { CATEGORY_LABELS } from '../lib/db';
+import { formatNumberDa } from '../lib/formatDa';
 
 interface Props {
   recipe: Recipe;
@@ -22,10 +23,10 @@ const { recipe, index = 0 } = Astro.props;
   </div>
   <div class="recipe-card__meta">
     <span>{CATEGORY_LABELS[recipe.category]}</span>
-    <span>{recipe.prep_minutes} min</span>
+    <span>{formatNumberDa(recipe.prep_minutes)} min</span>
   </div>
   <h3>{recipe.title}</h3>
-  <p>{recipe.kcal} kcal <i></i> {recipe.carbs_g} g kulhydrat</p>
+  <p>{formatNumberDa(recipe.kcal)} kcal <i></i> {formatNumberDa(recipe.carbs_g)} g kulhydrat</p>
 </a>
 
 <style>
