@@ -11,7 +11,8 @@ kontrolleres sammen med kravene her, før en batch godkendes.
 
 Alle tal, der vises for læserne, formateres med dansk locale (`da-DK`):
 
-- **Decimalkomma:** `0,5 tsk`, `0,125 tsk`, `4,2 g kulhydrat`.
+- **Decimalkomma:** `0,5 g`, `4,2 g kulhydrat` for øvrige enheder og næringsværdier.
+- **Køkkenbrøker for tsk, spsk og dl:** enhver mængde, der ikke er et helt tal, vises som brøk, fx `½ tsk`, `⅛ tsk`, `¼ dl`, `1½ spsk`; heltal vises som `2 dl`. Sjældne brøker skrives med tæller/nævner, fx `7/100 tsk`, uden at ændre mængden.
 - **Tusindtalsseparator:** `1.250 g`.
 - **Procent uden mellemrum:** `38%`, `10%` (også inde i ingrediensnavne).
 - Opskriftskort, næringsoplysninger, ingredienser og SEO-beskrivelser anvender samme formatering.
