@@ -7,6 +7,7 @@ import { parseArticleBody } from '../../lib/articleBody';
 import { KETO_FOOD_LIST } from '../../lib/ketoFoodList';
 import AnecdoteArticle from '../../components/AnecdoteArticle.astro';
 import ArticleAuthor from '../../components/ArticleAuthor.astro';
+import ArticleRecipeCollection from '../../components/ArticleRecipeCollection.astro';
 import { absoluteUrl, breadcrumbJsonLd, toIsoDateTime } from '../../lib/seo';
 import { env } from "cloudflare:workers";
 
@@ -47,6 +48,7 @@ const blocks = isLocked ? [] : parseArticleBody(article.body);
 const contents = blocks.flatMap((block, index) => block.type === 'heading'
   ? [{ text: block.text, id: `afsnit-${index}`, index }] : []);
 const contentsStart = contents[0]?.index;
+const sourcesIndex = blocks.findIndex((block) => block.type === 'heading' && /^(?:kilder|videnskabelige kilder)$/i.test(block.text));
 
 const heroColors: Record<Article['category'], string> = {
   videnskab: 'var(--sage)',
@@ -164,6 +166,7 @@ const articleStructuredData = {
                 </ul>
               </nav>
             )}
+            {index === sourcesIndex && <ArticleRecipeCollection recipes={relatedRecipes} />}
             <h2 id={`afsnit-${index}`} tabindex="-1" class="font-display text-xl font-600 pt-3 scroll-mt-6" style="color: var(--ink);">{block.text}</h2>
           </>;
         }
@@ -257,19 +260,7 @@ const articleStructuredData = {
     </div>
   )}
 
-  {relatedRecipes.length > 0 && (
-    <div class="max-w-3xl mx-auto mt-14 pt-8 border-t border-[var(--ink)]/15">
-      <h2 class="text-xl font-display font-600 mb-4">Alle opskrifter nævnt i denne artikel</h2>
-      <div class="grid sm:grid-cols-3 gap-4">
-        {relatedRecipes.map((r) => (
-          <a href={`/opskrifter/${r.slug}`} class="block bg-[var(--card)] rounded-2xl border border-[var(--ink)]/15 p-4 hover:shadow-md transition">
-            <span class="text-xs uppercase tracking-wide text-[var(--rust)] font-semibold">{CATEGORY_LABELS[r.category]}</span>
-            <h3 class="font-display font-600 mt-1">{r.title}</h3>
-          </a>
-        ))}
-      </div>
-    </div>
-  )}
+  {sourcesIndex === -1 && <ArticleRecipeCollection recipes={relatedRecipes} />}
     </>
   )}
 </Layout>
