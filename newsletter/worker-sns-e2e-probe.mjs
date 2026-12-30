@@ -48,9 +48,7 @@ async function transportProbe(request,env,reply) {
         console.log('SNS_E2E_TEST_RECORDED', result.disposition);
         return reply({status:'recorded',mailSending:false},200);
       }
-      const match = await env.DB.prepare(
-        "SELECT r.event_key FROM ses_event_receipts r JOIN deliveries d ON d.id=r.delivery_id JOIN subscribers s ON s.id=d.subscriber_id WHERE r.event_key=? AND r.event_type='Bounce' AND d.id='qa-sns-e2e-d01' AND d.issue_id='qa-sns-e2e-i01' AND d.generation=2 AND d.provider='ses' AND d.provider_message_id='qa-sns-e2e-message-01' AND s.id='qa-sns-e2e-s01' AND s.email_normalized='qa-sns-e2e-001@example.invalid'"
-      ).bind(envelope.id.toLowerCase()).first();
+      const match = await env.DB.prepare(FIND_DUPLICATE).bind(envelope.id.toLowerCase()).first();
       if (match) {
         console.log('SNS_E2E_TEST_DUPLICATE');
         return reply({status:'duplicate',mailSending:false},200);
@@ -174,6 +172,31 @@ function classifyVerifiedSesEvent(envelope, expected) {
 // Test-only adapter; call exclusively after SNS envelope verification.
 // No route, mail transport, credentials or automatic subscription confirmation.
 
+// Eight tables plus the index and trigger from sns-receipts.test-migration.sql.
+// Check readiness in the write itself: health may not have been called.
+const DATABASE_READINESS = `SELECT COUNT(*) = 10 AS ready
+FROM sqlite_master
+WHERE (type = 'table' AND name IN (
+  'subscribers', 'consent_versions', 'consent_events', 'action_tokens',
+  'issues', 'deliveries', 'webhook_events', 'ses_event_receipts'
+)) OR (tbl_name = 'ses_event_receipts' AND (
+  (type = 'index' AND name = 'ses_event_receipts_delivery')
+  OR (type = 'trigger' AND name = 'ses_event_receipts_suppress')
+))`;
+
+// A legacy receipt from before the trigger was installed can say "suppressed"
+// even though the subscriber never advanced past the delivery generation.
+const FIND_DUPLICATE = `SELECT r.event_key
+FROM ses_event_receipts r
+JOIN deliveries d ON d.id = r.delivery_id
+JOIN subscribers s ON s.id = d.subscriber_id
+WHERE r.event_key = ? AND r.event_type = 'Bounce'
+  AND d.id = 'qa-sns-e2e-d01' AND d.issue_id = 'qa-sns-e2e-i01' AND d.generation = 2
+  AND d.provider = 'ses' AND d.provider_message_id = 'qa-sns-e2e-message-01'
+  AND s.id = 'qa-sns-e2e-s01' AND s.email_normalized = 'qa-sns-e2e-001@example.invalid'
+  AND (r.disposition <> 'suppressed' OR s.generation > d.generation)
+  AND (${DATABASE_READINESS})`;
+
 const INSERT_RECEIPT = `INSERT INTO ses_event_receipts
 (event_key, delivery_id, event_type, disposition)
 SELECT ?, d.id, ?, CASE
@@ -185,6 +208,7 @@ FROM deliveries d JOIN subscribers s ON s.id = d.subscriber_id
 WHERE d.id = ? AND d.provider = 'ses' AND d.status = 'accepted'
   AND d.provider_message_id = ? AND s.email_normalized = ?
   AND s.id = 'qa-sns-e2e-s01' AND d.issue_id = 'qa-sns-e2e-i01' AND d.generation = 2
+  AND (${DATABASE_READINESS})
 ON CONFLICT(event_key) DO NOTHING
 RETURNING event_key, disposition`;
 
@@ -224,8 +248,8 @@ export default {
     }
     if (path !== '/health') return reply({error:'Not found'},404);
     try {
-      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('subscribers','consent_versions','consent_events','action_tokens','issues','deliveries','webhook_events')").first();
-      if (row?.n !== 7) return reply({status:'error',database:'not ready',mailSending:false},503);
+      const row = await env.DB.prepare(DATABASE_READINESS).first();
+      if (row?.ready !== 1) return reply({status:'error',database:'not ready',mailSending:false},503);
       return reply({status:'ok',database:'ok',mailSending:false});
     } catch { return reply({status:'error',database:'unavailable',mailSending:false},503); }
   }
